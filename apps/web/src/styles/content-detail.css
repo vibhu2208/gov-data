@@ -1,0 +1,153 @@
+/* Content detail extras — shares Job Detail visual tokens via .jd wrapper */
+
+.cd-action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid var(--jd-border, #d9e0e3);
+  box-shadow: 0 -4px 16px rgba(31, 41, 51, 0.08);
+}
+
+.cd-action-bar__inner {
+  width: min(100%, var(--jd-max, 1200px));
+  margin: 0 auto;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cd-action-bar__inner .jd-btn {
+  flex: 1;
+}
+
+@media (min-width: 768px) {
+  .cd-action-bar {
+    display: none;
+  }
+}
+
+.jd.has-cd-action {
+  padding-bottom: 5.5rem;
+}
+
+@media (min-width: 768px) {
+  .jd.has-cd-action {
+    padding-bottom: 0;
+  }
+}
+
+.cd-status-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--jd-muted, #5c6b73);
+}
+
+.cd-subject + .cd-subject {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--jd-border, #d9e0e3);
+}
+
+.cd-subject__name {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.cd-subject__meta {
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--jd-muted, #5c6b73);
+}
+
+.cd-key-type {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.6rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.cd-key-type--provisional {
+  background: #eef4ff;
+  color: #1e3a5f;
+  border: 1px solid #c5d4ea;
+}
+
+.cd-key-type--final {
+  background: var(--jd-green-soft, #e8f3ec);
+  color: var(--jd-green-dark, #08472d);
+  border: 1px solid #b7d8c4;
+}
+
+.cd-key-type--revised {
+  background: #fff7e8;
+  color: #7a4b00;
+  border: 1px solid #ecd7a8;
+}
+
+.cd-org-split {
+  display: grid;
+  gap: 0.65rem;
+}
+
+@media (min-width: 640px) {
+  .cd-org-split {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.cd-org-card {
+  padding: 0.75rem 0.85rem;
+  border-radius: 6px;
+  background: var(--jd-surface, #f4f6f7);
+  border: 1px solid #e6ebed;
+}
+
+.cd-org-card dt {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--jd-muted, #5c6b73);
+}
+
+.cd-org-card dd {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.cd-actionable {
+  padding: 0.85rem 0.9rem;
+  border-radius: 6px;
+  background: var(--jd-green-soft, #e8f3ec);
+  border: 1px solid #b7d8c4;
+  margin-bottom: 0.85rem;
+}
+
+.cd-actionable strong {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--jd-green-dark, #08472d);
+}
+
+.jd-related__placeholder {
+  display: block;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--jd-border, #d9e0e3);
+  border-radius: 6px;
+  background: var(--jd-surface, #f4f6f7);
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--jd-charcoal, #1f2933);
+  min-height: 44px;
+}

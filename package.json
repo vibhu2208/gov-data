@@ -1,0 +1,14 @@
+{
+  "name": "gov-job-pipeline",
+  "private": true,
+  "scripts": {
+    "infra": "docker compose up -d",
+    "admin": "npm --prefix apps/web run dev",
+    "admin:seed": "npm --prefix apps/admin run db:seed",
+    "web": "npm --prefix apps/web run dev",
+    "web:build": "npm --prefix apps/web run build",
+    "web:seed": "npm --prefix apps/web run db:seed-demo",
+    "scraper": "services/scraper/.venv/Scripts/python services/scraper/main.py",
+    "scraper:once": "services/scraper/.venv/Scripts/python services/scraper/run_once.py"
+  }
+}

@@ -1,0 +1,253 @@
+Product Website Blueprint and SEO Plan
+Oct 15, 2026 · @telle
+1. Product Overview
+The site is a mobile-first portal where a job seeker finds a government job, checks eligibility and gets alerts, all in under a minute. It earns trust by linking the official source on every page and showing when each page was last verified.
+Who uses it: students and graduates in small cities, mostly on Android phones over 4G, many reading Hindi first. They open the site several times a day during exam seasons.
+The core experience
+Land on the home page and see the newest jobs, admit cards and results in clear tabs.
+Filter by qualification, state, department, age or last date without reloading.
+Open a job page and see the key facts (last date, vacancies, salary, age, fee, official link) in the first screen.
+Check eligibility with a tool, then apply on the official site through a clearly marked link.
+Save a profile and receive alerts by email, push or WhatsApp when a matching job appears.
+Design principles
+Content first: ads never push the key facts below the fold.
+Big tap targets, readable Hindi and English fonts, light pages for 4G.
+Same layout for every job so users learn it once.
+Always show: source link, last verified date, and a note that this is not a government website.
+Dark mode and an installable app-like experience (PWA).
+2. Pages and Templates
+Every page type has its own URL pattern and a fixed set of required blocks. A page that misses a required block stays in draft, which is what keeps thin pages out of Google.
+Page type
+URL
+Must contain
+Indexed
+Home
+/
+Latest jobs, admit cards, results tabs; filters; search; exam hubs
+Yes
+Job
+/jobs/[slug]
+Key facts box, summary, dates, vacancies, eligibility, fees, selection, how to apply, FAQs, official links, last verified
+Yes
+Admit card
+/admit-card/[slug]
+Exam name and date, download steps, official link, instructions, link to parent job
+Yes
+Result
+/result/[slug]
+Result date, how to check, official link, cut-off and next steps, link to parent job
+Yes
+Answer key
+/answer-key/[slug]
+Release date, objection window, how to challenge, official link
+Yes
+Syllabus
+/syllabus/[slug]
+Subject-wise topics, exam pattern, marking scheme
+Yes
+Exam hub
+/exam/[slug]
+All pages for one exam in order, eligibility, pattern, dates
+Yes
+Department hub
+/department/[slug]
+Open jobs, past jobs, about the department
+Yes
+State and qualification hubs
+/state/[slug], /qualification/[slug]
+Open jobs list with intro text written by an editor
+Yes, if 5 or more jobs
+Guide
+/guides/[slug]
+Original explainer, author, updated date
+Yes
+Tool
+/tools/[slug]
+Working tool, instructions, short explainer, FAQs
+Yes
+Search and filter results
+/search, filter URLs
+Result list
+No
+Trust pages
+/about, /contact, /editorial-policy, /corrections, /privacy, /terms, /disclaimer
+Real names, contact details, policies
+Yes
+Filters: qualification, state, department, post type, age, salary, last date, application mode. Filter combinations stay shareable by URL but are noindex unless an editor creates a landing page for a popular combination.
+3. Tech Stack, Performance and Hosting
+The stack is chosen so pages load fast on cheap phones and the site survives result-day traffic spikes without growing the bill.
+Layer
+Choice
+Why
+Frontend
+Next.js (App Router, TypeScript), Tailwind CSS
+Server rendering for Google, fast mobile pages
+Rendering
+ISR with on-demand revalidation
+Pages are static and cached, updated the moment an editor publishes
+Database
+PostgreSQL with Prisma
+Relational filters across states, departments, qualifications
+Search
+Meilisearch or Postgres full-text
+Typo-tolerant search in Hindi and English
+Queue and cache
+Redis with BullMQ
+Alerts, scraper jobs, rate limits
+Storage
+S3 or Cloudflare R2
+Official PDFs and images
+CDN
+Cloudflare
+Caching, DDoS protection, India edge locations
+Hosting
+Vercel for the site; a small VPS or Railway for workers and database
+Simple, scalable, low cost
+Notifications
+Email provider, web push, WhatsApp Business API
+Alerts to subscribers
+Monitoring
+Sentry, uptime checks, Search Console API
+Errors, downtime, indexing
+Performance targets (mobile, 4G)
+Largest Contentful Paint under 2.5 seconds; Interaction to Next Paint under 200 ms; Cumulative Layout Shift under 0.1.
+Home page under 150 KB of JavaScript; images in modern formats with explicit sizes.
+Ads loaded after the main content and after consent, with reserved space.
+Fonts limited to two families, subset for Latin and Devanagari.
+Handling traffic spikes: result and admit card pages are cached at the CDN and served as static HTML. Only the admin panel and alert sending hit the database. This keeps a 50x spike affordable.
+Security basics: HTTPS everywhere, rate limiting, admin two-factor login, input validation, daily database backups, and an audit log of every content edit.
+4. SEO Plan
+Search is the main traffic source for this niche, so SEO is part of the product, not an add-on. The plan has five parts: tools, technical foundations, on-page rules, content and links, and measurement.
+Tools you need
+Tool
+Use
+Cost
+Google Search Console
+Indexing, queries, sitemaps, manual actions
+Free
+Bing Webmaster Tools
+Indexing in Bing and partner engines
+Free
+Google Analytics 4 or Plausible
+Traffic and behaviour
+Free or low
+PageSpeed Insights and Lighthouse
+Core Web Vitals checks
+Free
+Screaming Frog (free up to 500 URLs)
+Site crawl audits
+Free or paid
+Ahrefs Webmaster Tools
+Backlinks and site audit for your own site
+Free
+Google Trends and Search Console queries
+Keyword ideas and seasonality
+Free
+A paid keyword tool (optional)
+Volume and difficulty in India
+Paid
+Technical SEO
+Server-rendered HTML for all content; no content that appears only after JavaScript runs.
+Dynamic sitemaps split by page type, 50,000 URLs each, with accurate lastmod; submit the sitemap index in Search Console and Bing.
+A news sitemap for items from the last 48 hours.
+robots.txt that allows crawling of content and blocks internal search and filter URLs.
+Self-referencing canonical URLs; filter and sort URLs canonicalise to the clean page.
+Clean URLs: lowercase, short, with the post name and year, such as /jobs/ssc-cgl-2026.
+English and Hindi on separate URLs with hreflang tags.
+HTTPS, one version of the domain, 301 redirects for any URL changes, helpful 404 page.
+Expired jobs stay live with a Closed banner and links to open alternatives rather than being deleted.
+Core Web Vitals in the green on mobile (targets in section 3).
+On-page rules for each job page
+Element
+Rule
+Example pattern
+Title tag
+Under 60 characters, post name, year, action
+SSC CGL 2026 Notification: Dates, Eligibility, Apply
+Meta description
+140 to 160 characters, key facts and a reason to click
+Last date, vacancies, age limit and fee for SSC CGL 2026, verified against the official notice.
+H1
+One per page, matches the search intent
+SSC CGL 2026 Recruitment: Notification Out
+First screen
+Key facts box with last date, vacancies, salary, age, qualification, apply link
+Table or card
+Headings
+H2 for each section: dates, vacancies, eligibility, fee, selection, how to apply, FAQs
+Clear order
+Images
+Meaningful alt text, explicit width and height, modern format
+Official logo not copied; use your own graphic
+Internal links
+Admit card, result, syllabus, exam hub, similar jobs
+5 to 10 contextual links
+Freshness
+Visible updated date, changed whenever a fact changes
+Last verified 15 Oct 2026
+FAQs
+4 to 6 real questions answered from the notice
+Also marked with FAQ schema where appropriate
+Avoid stuffing keywords or repeating the same intro on every page; each page needs its own summary and details.
+Structured data
+Organization and WebSite (with sitelinks search box) on the home page.
+BreadcrumbList on all pages.
+Article or NewsArticle on guides and updates, with author and date.
+FAQPage only where the page shows genuine questions and answers.
+JobPosting only if Google's current rules for job posting markup allow your use; read the guidelines first, because a wrongly marked page can be penalised.
+Test every template in the Rich Results Test before launch.
+Content and keyword strategy
+Exam clusters: for every exam, publish notification, syllabus, admit card, answer key, result and cut-off pages linked together, and an exam hub as the parent.
+Qualification and state pages: 10th pass, 12th pass, graduate, ITI, diploma, engineering, and state-wise lists with editor-written intros.
+Evergreen guides: eligibility rules, age relaxation, salary breakdowns, previous papers, document checklists, how-to-apply walkthroughs.
+Seasonal calendar: a yearly exam calendar updated monthly, with reminders.
+Hindi content: write natural Hindi, not machine translation; many users search in Hindi or Hinglish.
+Search intent: match what people type, such as admit card download, result date, last date, and answer each with a direct answer in the first screen.
+Links and authority
+Strong internal linking engine, described in the schema section of the main plan.
+Earn links by publishing useful tools, yearly exam calendars and clear explainers that coaching blogs and student communities cite.
+Listings on Google Business Profile are not needed; focus on Search Console, Google News Publisher Center (apply when ready) and Discover quality.
+Avoid paid links, link farms and comment spam.
+Measurement
+Metric
+Source
+Target
+Indexed pages versus submitted
+Search Console
+Above 90 percent
+Impressions and clicks by page type
+Search Console
+Rising each month
+Average position of exam pages
+Search Console
+Top 5 for target exams
+Core Web Vitals pass rate
+Search Console
+Above 90 percent of URLs
+Returning users
+Analytics
+Above 35 percent
+Pages with errors or warnings
+Search Console and crawl
+Zero critical
+5. What You Need to Get Started
+Before building
+☐ Site name and a custom domain (a .in or .com name that is easy to say and type)
+☐ A business email on the domain
+☐ Logo and colours; keep them distinct from any government emblem
+☐ A named editorial lead and at least two editors who can read official notices
+☐ Accounts: Google (Search Console, Analytics, AdSense), Cloudflare, Vercel, a database host, email service
+☐ Draft text for About, Contact, Editorial Policy, Corrections, Privacy, Terms and Disclaimer
+Before launch
+☐ 40 to 60 reviewed pages live, using the templates in section 2
+☐ Every template tested for mobile speed and structured data
+☐ Sitemaps submitted in Search Console and Bing
+☐ Consent banner working; ads switched off until AdSense approval
+☐ Error tracking and uptime alerts on
+☐ A correction process: how readers report errors and how you fix them
+Rules for the whole site
+The site is not a government website and says so on every page.
+Do not use government emblems or imply an official relationship.
+Always link the official notification and the official apply page.
+Do not charge users to view job information or apply.
+Build order: (1) database and CMS, (2) page templates, (3) SEO and sitemaps, (4) scraper and review queue, (5) filters, alerts and tools, (6) ads component and performance tuning. The scraper details are in the Scraper Playbook and the money plan is in the Revenue Model document.

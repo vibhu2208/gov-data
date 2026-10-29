@@ -1,0 +1,109 @@
+.admin-root {
+  --bg: #0f1419;
+  --surface: #1a2332;
+  --border: #2a3a4f;
+  --text: #e8eef6;
+  --muted: #8b9cb3;
+  --accent: #3d8bfd;
+  --ok: #3ecf8e;
+  --warn: #f5a524;
+  --danger: #f31260;
+  background: radial-gradient(1200px 600px at 10% -10%, #1b2a44 0%, transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, #152033 0%, transparent 50%),
+    var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.admin-root input,
+.admin-root select,
+.admin-root textarea,
+.admin-root button {
+  font: inherit;
+}
+
+.admin-root .card {
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  padding: 1.25rem;
+  background: color-mix(in srgb, var(--surface) 92%, black);
+}
+
+.admin-root .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: filter 0.15s ease;
+}
+
+.admin-root .btn-primary {
+  background: var(--accent);
+  color: white;
+}
+
+.admin-root .btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.admin-root .btn-danger {
+  background: var(--danger);
+  color: white;
+}
+
+.admin-root .btn-ok {
+  background: var(--ok);
+  color: #062016;
+}
+
+.admin-root .btn-ok:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-root .btn-ghost {
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.admin-root .field {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  outline: none;
+  background: #0c121a;
+  color: var(--text);
+}
+
+.admin-root .field:focus {
+  border-color: var(--accent);
+}
+
+.admin-root .label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.admin-root .nav-link {
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  transition: background 0.15s ease, color 0.15s ease;
+  color: var(--muted);
+}
+
+.admin-root .nav-link:hover,
+.admin-root .nav-link.active {
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 80%, white 5%);
+}

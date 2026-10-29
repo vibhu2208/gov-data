@@ -1,0 +1,286 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum JobStatus {
+  draft
+  review
+  published
+  closed
+}
+
+enum PageType {
+  job
+  admit_card
+  result
+  answer_key
+  syllabus
+  notice
+  admissions
+  certificate
+  outsourcing
+  important_information
+}
+
+enum NoticeStatus {
+  discovered
+  downloaded
+  extracted
+  failed
+}
+
+enum CrawlRunStatus {
+  running
+  success
+  partial
+  failed
+  skipped
+}
+
+enum ReviewTaskStatus {
+  pending
+  in_progress
+  done
+  cancelled
+}
+
+enum FlagSeverity {
+  red
+  amber
+  info
+}
+
+model Source {
+  id            String   @id @default(cuid())
+  name          String
+  domain        String
+  listUrl       String   @map("list_url")
+  frequencyCron String   @default("*/15 * * * *") @map("frequency_cron")
+  tier          String   @default("hot") // hot | normal | slow
+  adapterKey    String   @map("adapter_key")
+  active        Boolean  @default(false)
+  robotsNotes   String?  @map("robots_notes") @db.Text
+  lastCrawlAt   DateTime? @map("last_crawl_at")
+  lastError     String?  @map("last_error") @db.Text
+  zeroItemStreak Int     @default(0) @map("zero_item_streak")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  notices   Notice[]
+  crawlRuns CrawlRun[]
+
+  @@unique([adapterKey])
+  @@map("sources")
+}
+
+model ScraperSettings {
+  id                String   @id @default("global")
+  enabled           Boolean  @default(false)
+  defaultCron       String   @default("*/15 * * * *") @map("default_cron")
+  rateLimitSeconds  Int      @default(4) @map("rate_limit_seconds")
+  shadowMode        Boolean  @default(true) @map("shadow_mode")
+  evidenceRecheckCron String @default("0 6 * * *") @map("evidence_recheck_cron")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("scraper_settings")
+}
+
+model Job {
+  id           String    @id @default(cuid())
+  slug         String    @unique
+  title        String
+  department   String?
+  advtNo       String?   @map("advt_no")
+  status       JobStatus @default(draft)
+  pageType     PageType  @default(job) @map("page_type")
+  officialUrl  String?   @map("official_url")
+  verifiedAt   DateTime? @map("verified_at")
+  fields       Json      @default("{}")
+  dedupeKey    String?   @map("dedupe_key")
+  parentJobId  String?   @map("parent_job_id")
+  changelog    Json      @default("[]")
+  summary      String?   @db.Text
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  parentJob    Job?      @relation("JobChildren", fields: [parentJobId], references: [id])
+  children     Job[]     @relation("JobChildren")
+  notices      Notice[]
+  reviewTasks  ReviewTask[]
+  validationFlags ValidationFlag[]
+  /// Many-to-many: this job as an update linked to recruitments
+  linkedRecruitments JobRecruitmentLink[] @relation("UpdateLinks")
+  /// Many-to-many: this job as a recruitment that has linked updates
+  linkedUpdates      JobRecruitmentLink[] @relation("RecruitmentLinks")
+  userRecruitments   UserRecruitment[]
+  userNotifications  UserNotification[]
+
+  @@index([dedupeKey])
+  @@index([status])
+  @@index([pageType, status])
+  @@map("jobs")
+}
+
+/// Links an update (admit card, result, etc.) to one or more recruitments.
+/// Complements parentJobId for many-to-many cases.
+model JobRecruitmentLink {
+  id            String   @id @default(cuid())
+  updateId      String   @map("update_id")
+  recruitmentId String   @map("recruitment_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  update      Job @relation("UpdateLinks", fields: [updateId], references: [id], onDelete: Cascade)
+  recruitment Job @relation("RecruitmentLinks", fields: [recruitmentId], references: [id], onDelete: Cascade)
+
+  @@unique([updateId, recruitmentId])
+  @@index([recruitmentId])
+  @@map("job_recruitment_links")
+}
+
+enum ApplicationStatus {
+  not_set
+  interested
+  applied
+  not_applied
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  name         String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  recruitments  UserRecruitment[]
+  notifications UserNotification[]
+
+  @@map("users")
+}
+
+/// User ↔ Recruitment follow / bookmark / application tracking.
+model UserRecruitment {
+  id                String            @id @default(cuid())
+  userId            String            @map("user_id")
+  recruitmentId     String            @map("recruitment_id")
+  followedAt        DateTime          @default(now()) @map("followed_at")
+  isFollowing       Boolean           @default(true) @map("is_following")
+  isBookmarked      Boolean           @default(false) @map("is_bookmarked")
+  applicationStatus ApplicationStatus @default(not_set) @map("application_status")
+  applicationStatusUpdatedAt DateTime? @map("application_status_updated_at")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recruitment Job  @relation(fields: [recruitmentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, recruitmentId])
+  @@index([userId, isFollowing])
+  @@index([recruitmentId])
+  @@map("user_recruitments")
+}
+
+/// Per-user delivery of a published update (in-app timeline).
+model UserNotification {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  updateId    String    @map("update_id")
+  channel     String    @default("in_app")
+  isRead      Boolean   @default(false) @map("is_read")
+  readAt      DateTime? @map("read_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  update Job  @relation(fields: [updateId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, updateId, channel])
+  @@index([userId, isRead, createdAt])
+  @@index([updateId])
+  @@map("user_notifications")
+}
+
+model Notice {
+  id            String       @id @default(cuid())
+  sourceId      String       @map("source_id")
+  jobId         String?      @map("job_id")
+  title         String
+  url           String
+  publishedDate String?      @map("published_date")
+  contentHash   String?      @map("content_hash")
+  etag          String?
+  lastModified  String?      @map("last_modified")
+  fetchedAt     DateTime?    @map("fetched_at")
+  pdfS3Key      String?      @map("pdf_s3_key")
+  sha256        String?
+  extractedText String?      @map("extracted_text") @db.Text
+  aiFields      Json?        @map("ai_fields")
+  aiConfidence  Float?       @map("ai_confidence")
+  status        NoticeStatus @default(discovered)
+  errorMessage  String?      @map("error_message") @db.Text
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  source      Source       @relation(fields: [sourceId], references: [id])
+  job         Job?         @relation(fields: [jobId], references: [id])
+  reviewTasks ReviewTask[]
+
+  @@unique([sourceId, url])
+  @@index([contentHash])
+  @@map("notices")
+}
+
+model CrawlRun {
+  id          String         @id @default(cuid())
+  sourceId    String         @map("source_id")
+  startedAt   DateTime       @default(now()) @map("started_at")
+  finishedAt  DateTime?      @map("finished_at")
+  itemsFound  Int            @default(0) @map("items_found")
+  itemsNew    Int            @default(0) @map("items_new")
+  errors      Int            @default(0)
+  status      CrawlRunStatus @default(running)
+  message     String?        @db.Text
+  createdAt   DateTime       @default(now()) @map("created_at")
+
+  source Source @relation(fields: [sourceId], references: [id])
+
+  @@index([sourceId, startedAt])
+  @@map("crawl_runs")
+}
+
+model ReviewTask {
+  id        String           @id @default(cuid())
+  jobId     String?          @map("job_id")
+  noticeId  String?          @map("notice_id")
+  title     String
+  status    ReviewTaskStatus @default(pending)
+  flags     Json             @default("[]")
+  notes     String?          @db.Text
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+
+  job    Job?    @relation(fields: [jobId], references: [id])
+  notice Notice? @relation(fields: [noticeId], references: [id])
+
+  @@index([status])
+  @@map("review_tasks")
+}
+
+model ValidationFlag {
+  id        String       @id @default(cuid())
+  jobId     String       @map("job_id")
+  field     String
+  severity  FlagSeverity
+  message   String
+  resolved  Boolean      @default(false)
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, resolved])
+  @@map("validation_flags")
+}
