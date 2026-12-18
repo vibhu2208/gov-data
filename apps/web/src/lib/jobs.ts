@@ -4,6 +4,7 @@ import {
   isAppPageType,
   type AppPageType,
 } from "@/lib/content/page-types";
+import { expandQualificationTerms } from "@/lib/qualifications";
 import { prisma } from "./prisma";
 
 export type JobFields = Record<string, unknown>;
@@ -96,6 +97,8 @@ export type ListFilters = {
   /** Restrict to multiple page types (e.g. search type filter). */
   pageTypes?: PageType[];
   q?: string;
+  /** Match any of these terms across title, department, summary, or advt no. */
+  anyTerms?: string[];
   department?: string;
   state?: string;
   qualification?: string;
@@ -121,14 +124,14 @@ export function buildWhere(filters: ListFilters = {}): Prisma.JobWhereInput {
 
   if (filters.q) {
     const q = filters.q.trim();
-    and.push({
-      OR: [
-        { title: { contains: q, mode: "insensitive" } },
-        { department: { contains: q, mode: "insensitive" } },
-        { summary: { contains: q, mode: "insensitive" } },
-        { advtNo: { contains: q, mode: "insensitive" } },
-      ],
-    });
+    and.push(termMatch(q));
+  }
+
+  if (filters.anyTerms?.length) {
+    const terms = filters.anyTerms.map((term) => term.trim()).filter(Boolean);
+    if (terms.length) {
+      and.push({ OR: terms.map((term) => termMatch(term)) });
+    }
   }
 
   if (filters.state) {
@@ -143,16 +146,38 @@ export function buildWhere(filters: ListFilters = {}): Prisma.JobWhereInput {
   }
 
   if (filters.qualification) {
-    const qualification = filters.qualification.trim();
+    const terms = expandQualificationTerms(filters.qualification);
     and.push({
-      OR: [
-        { title: { contains: qualification, mode: "insensitive" } },
-        { summary: { contains: qualification, mode: "insensitive" } },
-      ],
+      OR: terms.flatMap((term) => [
+        { title: { contains: term, mode: "insensitive" } },
+        { summary: { contains: term, mode: "insensitive" } },
+        { fields: { path: ["qualification"], string_contains: term } },
+        ...(term !== term.toLowerCase()
+          ? [
+              {
+                fields: {
+                  path: ["qualification"],
+                  string_contains: term.toLowerCase(),
+                },
+              },
+            ]
+          : []),
+      ]),
     });
   }
 
   return { AND: and };
+}
+
+function termMatch(term: string): Prisma.JobWhereInput {
+  return {
+    OR: [
+      { title: { contains: term, mode: "insensitive" } },
+      { department: { contains: term, mode: "insensitive" } },
+      { summary: { contains: term, mode: "insensitive" } },
+      { advtNo: { contains: term, mode: "insensitive" } },
+    ],
+  };
 }
 
 export async function listPublicJobs(filters: ListFilters = {}) {
@@ -221,6 +246,29 @@ export async function listDepartments(): Promise<string[]> {
   return rows
     .map((r) => r.department)
     .filter((d): d is string => Boolean(d && d.trim()));
+}
+
+export async function listDepartmentSummaries(limit = 12): Promise<
+  Array<{ name: string; count: number }>
+> {
+  const rows = await prisma.job.groupBy({
+    by: ["department"],
+    where: {
+      status: { in: [...PUBLIC_STATUSES] },
+      department: { not: null },
+    },
+    _count: { _all: true },
+    orderBy: { _count: { department: "desc" } },
+    take: limit + 8,
+  });
+
+  return rows
+    .filter((row) => Boolean(row.department && row.department.trim()))
+    .slice(0, limit)
+    .map((row) => ({
+      name: row.department as string,
+      count: row._count._all,
+    }));
 }
 
 export function getFaqs(fields: JobFields): Array<{ q: string; a: string }> {

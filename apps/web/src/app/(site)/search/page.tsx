@@ -5,6 +5,7 @@ import { FilterBar } from "@/components/FilterBar";
 import { JobList } from "@/components/JobList";
 import { PageHero } from "@/components/public-ui";
 import { isAppPageType } from "@/lib/content/page-types";
+import { departmentGroupBySlug } from "@/lib/department-groups";
 import { copy, type Lang } from "@/lib/i18n";
 import { listDepartments, listPublicJobs } from "@/lib/jobs";
 
@@ -21,6 +22,7 @@ type SearchParams = {
   state?: string;
   qualification?: string;
   type?: string;
+  group?: string;
   lang?: string;
 };
 
@@ -35,11 +37,15 @@ export default async function SearchPage({
     searchParams.type && isAppPageType(searchParams.type)
       ? (searchParams.type as PageType)
       : undefined;
+  const group = searchParams.group
+    ? departmentGroupBySlug(searchParams.group)
+    : null;
 
   const [departments, jobs] = await Promise.all([
     listDepartments(),
     listPublicJobs({
       q: searchParams.q,
+      anyTerms: group?.terms,
       department: searchParams.department,
       state: searchParams.state,
       qualification: searchParams.qualification,
@@ -57,7 +63,9 @@ export default async function SearchPage({
             ? lang === "hi"
               ? `“${searchParams.q}” के परिणाम`
               : `Results for “${searchParams.q}”`
-            : t.searchPlaceholder
+            : group
+              ? group.label[lang]
+              : t.searchPlaceholder
         }
         meta={`${jobs.length} ${t.publishedLabel}`}
       />

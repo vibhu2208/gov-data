@@ -10,7 +10,7 @@ export default function SiteLayout({
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-ivory">
-      <Suspense fallback={<div className="h-24 bg-navy md:h-[6.75rem]" />}>
+      <Suspense fallback={<div className="h-[6.75rem] bg-ivory xl:h-[4.5rem]" />}>
         <Header />
       </Suspense>
       <main className="flex-1">{children}</main>

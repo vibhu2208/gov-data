@@ -15,7 +15,7 @@ const legal = [
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-navy/10 bg-navy text-white">
+    <footer className="mt-auto bg-navy text-white">
       <div className="site-container grid gap-10 py-12 md:grid-cols-[200px_1fr_1fr]">
         <div>
           <Image
@@ -23,14 +23,14 @@ export function Footer() {
             alt={SITE_NAME}
             width={200}
             height={200}
-            className="h-auto w-40 rounded-lg bg-white object-contain p-2"
+            className="h-auto w-40 rounded-2xl bg-white object-contain p-2"
           />
         </div>
         <div>
           <p className="font-display text-lg font-semibold">{SITE_NAME}</p>
           <p className="mt-2 text-sm text-white/80">{SITE_TAGLINE_EN}</p>
           <p className="mt-1 text-sm text-white/70">{SITE_TAGLINE_HI}</p>
-          <p className="mt-4 text-sm leading-relaxed text-white/70">
+          <p className="mt-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm leading-relaxed text-white/80">
             {SITE_DISCLAIMER}
           </p>
         </div>
@@ -44,7 +44,7 @@ export function Footer() {
                 <Link
                   key={category.id}
                   href={category.href}
-                  className="text-white/80 underline-offset-2 hover:text-white hover:underline"
+                  className="text-white/80 underline-offset-2 transition hover:text-white hover:underline"
                 >
                   {categoryLabel(category, "en")}
                 </Link>
@@ -60,7 +60,7 @@ export function Footer() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="text-white/80 underline-offset-2 hover:text-white hover:underline"
+                  className="text-white/80 underline-offset-2 transition hover:text-white hover:underline"
                 >
                   {item.label}
                 </Link>
@@ -70,9 +70,9 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="site-container py-4 text-xs text-white/50">
-          © {new Date().getFullYear()} {SITE_NAME}. Always follow official apply
-          links.
+        <p className="site-container py-4 text-xs text-white/55">
+          © {new Date().getFullYear()} {SITE_NAME}. Independent information
+          portal. Always follow official apply links.
         </p>
       </div>
     </footer>

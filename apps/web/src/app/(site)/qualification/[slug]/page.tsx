@@ -3,6 +3,7 @@ import { JobList } from "@/components/JobList";
 import { PageHero } from "@/components/public-ui";
 import { copy } from "@/lib/i18n";
 import { listPublicJobs } from "@/lib/jobs";
+import { qualificationBySlug } from "@/lib/qualifications";
 import { absoluteUrl } from "@/lib/site";
 
 export const revalidate = 120;
@@ -10,7 +11,8 @@ export const revalidate = 120;
 type Props = { params: { slug: string } };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const name = params.slug.replace(/-/g, " ");
+  const known = qualificationBySlug(params.slug);
+  const name = known?.query || params.slug.replace(/-/g, " ");
   const jobs = await listPublicJobs({ qualification: name, take: 5 });
   const indexable = jobs.length >= 5;
   return {
@@ -22,8 +24,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function QualificationHubPage({ params }: Props) {
-  const name = params.slug.replace(/-/g, " ");
-  const title = name.replace(/\b\w/g, (c) => c.toUpperCase());
+  const known = qualificationBySlug(params.slug);
+  const name = known?.query || params.slug.replace(/-/g, " ");
+  const title = (known?.label.en || name).replace(/\b\w/g, (c) => c.toUpperCase());
   const jobs = await listPublicJobs({ qualification: name, take: 60 });
   const t = copy.en;
 

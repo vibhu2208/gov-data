@@ -9,14 +9,24 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        navy: "#142541",
-        terracotta: "#8B3E2F",
-        ivory: "#F8F6EF",
-        charcoal: "#263238",
+        navy: "#101F40",
+        terracotta: "#A6533C",
+        ivory: "#F4F6FA",
+        charcoal: "#243044",
+        mist: "#E8EDF5",
       },
       fontFamily: {
-        sans: ["var(--font-dm-sans)", "system-ui", "sans-serif"],
-        display: ["var(--font-fraunces)", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "var(--font-hi)", "system-ui", "sans-serif"],
+        display: ["var(--font-sans)", "var(--font-hi)", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
+      },
+      boxShadow: {
+        card: "0 1px 2px rgba(16, 31, 64, 0.05), 0 10px 28px rgba(16, 31, 64, 0.06)",
+        lift: "0 8px 24px rgba(16, 31, 64, 0.12)",
+        header: "0 8px 24px rgba(16, 31, 64, 0.08)",
+      },
+      maxWidth: {
+        site: "72rem",
       },
     },
   },

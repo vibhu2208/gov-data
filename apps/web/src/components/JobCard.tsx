@@ -43,32 +43,39 @@ export function JobCard({
   );
   const vacancies = fieldNum(fields, "vacanciesTotal", "vacancies");
   const href = langHref(contentPath(pageType, slug), lang);
+  const closed = status === "closed";
 
   return (
-    <Link
-      href={href}
-      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-navy/10 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-terracotta/35 hover:shadow-md"
-    >
-      <span className="absolute inset-y-0 left-0 w-1 bg-terracotta/80" aria-hidden="true" />
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-navy/10 bg-white p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-terracotta/30 hover:shadow-lift">
+      <span
+        className={`absolute inset-y-0 left-0 w-1 ${closed ? "bg-charcoal/30" : "bg-terracotta"}`}
+        aria-hidden="true"
+      />
       <div className="mb-3 flex flex-wrap items-center gap-2">
+        <span
+          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
+            closed
+              ? "bg-charcoal/10 text-charcoal"
+              : "bg-emerald-50 text-emerald-800"
+          }`}
+        >
+          {closed ? t.closed : t.openStatus}
+        </span>
         {showTypeBadge ? (
           <span className="rounded-full bg-navy/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-navy">
             {PAGE_TYPE_LABEL[pageType][lang]}
           </span>
         ) : null}
-        {status === "closed" && (
-          <span className="rounded-full bg-charcoal/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-charcoal">
-            {t.closed}
-          </span>
-        )}
-        {department && (
-          <span className="rounded-full bg-ivory px-2.5 py-0.5 text-[11px] font-medium text-navy">
+        {department ? (
+          <span className="max-w-full truncate rounded-full bg-ivory px-2.5 py-0.5 text-[11px] font-medium text-navy">
             {department}
           </span>
-        )}
+        ) : null}
       </div>
       <h3 className="line-clamp-3 text-base font-semibold leading-snug text-navy transition group-hover:text-terracotta">
-        {title}
+        <Link href={href} className="after:absolute after:inset-0">
+          {title}
+        </Link>
       </h3>
       {(lastDate || vacancies != null) && (
         <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
@@ -92,16 +99,19 @@ export function JobCard({
           ) : null}
         </dl>
       )}
-      <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-charcoal/70">
-        <span>
+      <div className="relative z-10 mt-auto flex items-center justify-between gap-3 pt-4">
+        <span className="text-xs text-charcoal/70">
           {verifiedAt
             ? `${t.lastVerified}: ${formatDate(verifiedAt)}`
             : "\u00a0"}
         </span>
-        <span className="font-semibold text-terracotta">
-          {t.viewDetails} →
-        </span>
+        <Link
+          href={href}
+          className="inline-flex items-center rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-terracotta"
+        >
+          {t.viewDetails}
+        </Link>
       </div>
-    </Link>
+    </article>
   );
 }

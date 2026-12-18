@@ -19,7 +19,7 @@ export function CategoryCards({ lang, counts }: Props) {
   return (
     <section className="site-container py-10 md:py-12">
       <div className="mb-6 max-w-2xl">
-        <h2 className="font-display text-2xl font-bold text-navy">
+        <h2 className="font-display text-2xl font-bold tracking-tight text-navy">
           {t.browseCategories}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-charcoal/75">
@@ -33,7 +33,7 @@ export function CategoryCards({ lang, counts }: Props) {
             <Link
               key={category.id}
               href={langHref(category.href, lang)}
-              className="group flex flex-col rounded-2xl border border-navy/10 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-terracotta/40 hover:shadow-md sm:p-5"
+              className="group flex flex-col rounded-2xl border border-navy/10 bg-white p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-terracotta/40 hover:shadow-lift sm:p-5"
             >
               <span className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-navy/[0.07] text-navy transition group-hover:bg-terracotta/10 group-hover:text-terracotta">
                 <CategoryIcon name={category.icon} />

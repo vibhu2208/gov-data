@@ -7,7 +7,7 @@ export const SITE_DISCLAIMER =
 export function getSiteUrl(): string {
   return (
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-    "http://localhost:3000"
+    "http://localhost:3001"
   );
 }
 

@@ -1,17 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Fraunces } from "next/font/google";
+import {
+  Instrument_Serif,
+  Noto_Sans_Devanagari,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import { absoluteUrl, SITE_NAME, SITE_TAGLINE_EN } from "@/lib/site";
 import "./globals.css";
 
-const dmSans = DM_Sans({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
+  variable: "--font-sans",
   display: "swap",
 });
 
-const fraunces = Fraunces({
+const notoHi = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  variable: "--font-hi",
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+});
+
+const instrument = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
   display: "swap",
 });
 
@@ -43,7 +56,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#142541",
+  themeColor: "#101F40",
   width: "device-width",
   initialScale: 1,
 };
@@ -56,7 +69,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${dmSans.variable} ${fraunces.variable} min-h-screen font-sans antialiased`}
+        className={`${jakarta.variable} ${notoHi.variable} ${instrument.variable} min-h-screen font-sans antialiased`}
       >
         {children}
       </body>
